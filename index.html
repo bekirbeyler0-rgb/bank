@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Takasbank — Güvenli Taşıt Takas</title>
+<style>
+:root{
+  --blue:#003A70;
+  --blue-light:#00539B;
+  --bg:#F4F6F9;
+  --text:#1E2A36;
+  --border:#C9D3DF;
+  --success:#1CC88A;
+}
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;}
+header{background:white;padding:22px 0;text-align:center;border-bottom:1px solid #dfe4ec;animation:fadeIn .6s ease;}
+header img{width:100%;max-width:240px;height:auto;display:block;margin:0 auto;}
+.container{width:100%;max-width:440px;margin:26px auto;background:white;padding:26px;border-radius:16px;box-shadow:0 6px 28px rgba(0,0,0,0.07);}
+.section{opacity:0;transform:translateY(14px);transition:.35s ease;display:none;}
+.section.active{opacity:1;transform:translateY(0);display:block;}
+.section-title{font-size:21px;margin-bottom:18px;font-weight:700;color:var(--blue);}
+.card{padding:20px 18px;border-radius:14px;border:1px solid var(--border);background:#fcfdff;}
+label{font-size:13px;margin-bottom:4px;font-weight:600;color:#2b3b4c;}
+input{width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:10px;margin-bottom:16px;font-size:15px;transition:.25s;}
+input:focus{border-color:var(--blue-light);box-shadow:0 0 6px rgba(0,91,160,0.25);}
+.info-box{padding:12px 14px;background:#f4f7fb;border-radius:10px;font-size:14px;font-weight:600;margin-bottom:14px;border:1px solid #e3e8ef;}
+.primary-btn{width:100%;padding:14px;background:var(--blue-light);border:none;border-radius:12px;color:white;font-size:16px;cursor:pointer;margin-top:10px;transition:.25s;}
+.primary-btn:hover{background:var(--blue);}
+#progressBar{height:6px;width:33%;background:var(--blue);border-radius:6px;transition:.3s;}
+#loadingScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:white;display:none;align-items:center;justify-content:center;z-index:9999;flex-direction:column;}
+.loader{width:46px;height:46px;border:5px solid #d8dde4;border-top-color:var(--blue-light);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<header><img src="logo.webp"></header>
+
+<div id="loadingScreen">
+  <div class="loader"></div>
+  <p style="margin-top:14px;font-size:15px;color:var(--blue);font-weight:600;">Yönlendiriliyorsunuz…</p>
+</div>
+
+<div class="container">
+
+<div style="margin-bottom:18px;">
+  <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--blue-light);">
+    <span>Giriş</span><span>IBAN</span><span>Onay</span>
+  </div>
+  <div style="width:100%;height:6px;background:#e3e7ed;border-radius:6px;margin-top:6px;">
+    <div id="progressBar"></div>
+  </div>
+</div>
+
+<div id="section-login" class="section active">
+  <div class="section-title">Giriş Yap</div>
+  <div class="card">
+    <label>TC Kimlik No</label>
+    <input id="tcInput" maxlength="11" placeholder="TC Kimlik No">
+    <label>Şifre</label>
+    <input id="passwordInput" type="password" placeholder="Şifre">
+    <div style="text-align:center;font-size:12px;color:#666;margin-top:-6px;margin-bottom:10px;">Takasbank Güvenli Ödeme Sistemi</div>
+    <button class="primary-btn" onclick="loginValidate()">Giriş Yap</button>
+  </div>
+</div>
+
+<div id="section-iban" class="section">
+
+  <div id="timerBox" style="display:none;padding:10px 14px;background:#fff3cd;border:1px solid #ffeeba;border-radius:10px;font-size:14px;font-weight:600;color:#856404;margin-bottom:14px;">
+    Kalan Süre: <span id="countdownTime">03:00</span>
+  </div>
+
+  <div class="section-title">IBAN Bilgileri</div>
+  <div class="card">
+
+    <label>Takasbank Muhasebe Ad</label>
+    <div class="info-box">Takasbank Muhasebe Birimi</div>
+
+    <label>Takasbank Muhasebe IBAN</label>
+    <div class="info-box">TR12 3456 7890 1234 5678 0000 12</div>
+
+    <label>Referans Kodu</label>
+    <div class="info-box">TK-458921</div>
+
+    <hr style="margin:14px 0;">
+
+    <label>Araç Marka</label>
+    <div class="info-box">Toyota</div>
+
+    <label>Araç Model</label>
+    <div class="info-box">Corolla 1.6 Vision</div>
+
+    <label>Araç Bedeli</label>
+    <div class="info-box">1.145.000 TL</div>
+
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+      <input type="checkbox" id="confirmCheck" style="width:18px;height:18px;">
+      <span style="font-size:13px;color:#2b3b4c;">Bilgileri okudum ve onaylıyorum</span>
+    </label>
+
+    <button class="primary-btn" id="approveBtn" disabled style="background:#9fb3c9;cursor:not-allowed;" onclick="proceedToComplete()">İşlemi Onayla</button>
+
+  </div>
+</div>
+
+<div id="section-complete" class="section">
+  <div class="section-title">İşlem Tamamlandı</div>
+  <div class="card" style="border-left:4px solid var(--success);padding-top:20px;">
+    <div style="text-align:center;margin-bottom:18px;">
+      <div style="font-size:42px;color:var(--success);font-weight:700;">✔</div>
+      <div style="font-size:17px;font-weight:700;margin-top:6px;">Takasbank Onayı Başarılı</div>
+    </div>
+
+    <p style="font-size:14px;text-align:center;color:#333;margin-bottom:18px;">
+      Ücret <strong>Takasbank güvenli ödeme havuzunda</strong> tutulmaktadır.
+    </p>
+
+    <div style="background:#eef2f7;border-radius:10px;padding:14px;border:1px solid #dde1e6;font-size:14px;">
+      <p><strong>İşlem No:</strong> TK-2025-44821</p>
+      <p><strong>Araç:</strong> Toyota Corolla</p>
+      <p><strong>Plaka:</strong> 34 ABC 123</p>
+      <p><strong>Tutar:</strong> 1.145.000 TL</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let countdownInterval;
+let timeLeft = 180;
+
+function startTimer(){
+  clearInterval(countdownInterval);
+  timeLeft = 180;
+  document.getElementById("timerBox").style.display = "block";
+
+  countdownInterval = setInterval(()=>{
+    timeLeft--;
+    let m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+    let s = String(timeLeft%60).padStart(2,'0');
+    document.getElementById("countdownTime").innerText = `${m}:${s}`;
+
+    if(timeLeft <= 0){
+      clearInterval(countdownInterval);
+      alert("Lütfen işlemlerinizi tamamlayınız");
+    }
+  },1000);
+}
+
+function showLoader(cb){
+  document.getElementById('loadingScreen').style.display='flex';
+  setTimeout(()=>{document.getElementById('loadingScreen').style.display='none';cb();},3000);
+}
+
+function goTo(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  let p=document.getElementById('progressBar');
+  if(id==='section-login') p.style.width='33%';
+  if(id==='section-iban') p.style.width='66%';
+  if(id==='section-complete') p.style.width='100%';
+}
+
+function loginValidate(){
+  let tc=document.getElementById('tcInput').value.trim();
+  let pw=document.getElementById('passwordInput').value.trim();
+  if(!/^[1-9][0-9]{10}$/.test(tc)) return alert('TC numarası hatalı');
+  if(pw!=='T1MJ8TR') return alert('Şifre hatalı');
+  showLoader(()=>{ goTo('section-iban'); startTimer(); });
+}
+
+document.getElementById('confirmCheck').addEventListener('change',()=>{
+  const btn=document.getElementById('approveBtn');
+  if(confirmCheck.checked){
+    btn.disabled=false;
+    btn.style.background='var(--blue-light)';
+    btn.style.cursor='pointer';
+  } else {
+    btn.disabled=true;
+    btn.style.background='#9fb3c9';
+    btn.style.cursor='not-allowed';
+  }
+});
+
+function proceedToComplete(){
+  showLoader(()=>{ 
+    goTo('section-complete'); 
+    setTimeout(()=>{ window.close(); },60000);
+  });
+}
+</script>
+</body>
+</html>
